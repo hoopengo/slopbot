@@ -1,0 +1,21 @@
+services:
+  slopbot:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "uv", "run", "python", "-c", "import asyncio; import sys; sys.path.append('/app/src'); from main import health_check; asyncio.run(health_check()) || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+
+networks:
+  default:
+    name: slopbot_network
